@@ -131,11 +131,12 @@ export function createStore(filename: string) {
     },
     saveSettings: db.transaction((domain: string, pubs: Publication[]) => {
       const previous = db.prepare('SELECT shop_domain FROM settings WHERE id = 1').get() as { shop_domain: string };
-      const selected = previous.shop_domain === domain ? targetChannels().map(p => p.id) : [];
-      if (previous.shop_domain !== domain || selected.some(id => !pubs.some(p => p.id === id))) reset();
+      const selected = previous.shop_domain === domain ? publications().filter(p => p.selected).map(p => p.id) : [];
+      const targets = [...selected, ...targetChannels().map(p => p.id)];
+      if (previous.shop_domain !== domain || targets.some(id => !pubs.some(p => p.id === id))) reset();
       if (previous.shop_domain !== domain) db.exec('DELETE FROM product_targets');
       db.prepare('UPDATE settings SET shop_domain = ? WHERE id = 1').run(domain);
-      replacePublications(pubs, []);
+      replacePublications(pubs, selected);
     }),
     getJob: () => db.prepare('SELECT * FROM jobs WHERE id = 1').get() as Job,
     setJobState(kind: 'scan' | 'fix', status: JobState, error: string | null = null) {
@@ -167,6 +168,14 @@ export function createStore(filename: string) {
       return { products: rows.map(decode), pagination: { page: current, pageSize, total, pages } };
     },
     getPublications: publications,
+    selectPublications: db.transaction((ids: string[]) => {
+      const current = publications().filter(p => p.selected).map(p => p.id);
+      if (ids.length === current.length && ids.every(id => current.includes(id))) return;
+      reset();
+      db.exec('UPDATE publications SET selected = 0');
+      const select = db.prepare('UPDATE publications SET selected = 1 WHERE id = ?');
+      for (const id of ids) select.run(id);
+    }),
     getTarget,
     getTargetCount: configuredCount,
     getTargetChannels: targetChannels,
@@ -194,9 +203,10 @@ export function createStore(filename: string) {
       if (result.changes) reset();
     }),
     refreshPublications: db.transaction((pubs: Publication[]) => {
-      const selected = targetChannels().map(p => p.id);
-      if (selected.some(id => !pubs.some(p => p.id === id))) reset();
-      replacePublications(pubs, []);
+      const selected = publications().filter(p => p.selected).map(p => p.id);
+      const targets = [...selected, ...targetChannels().map(p => p.id)];
+      if (targets.some(id => !pubs.some(p => p.id === id))) reset();
+      replacePublications(pubs, selected);
     }),
     reset: db.transaction(reset),
   };

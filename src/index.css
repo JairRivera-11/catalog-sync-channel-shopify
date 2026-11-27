@@ -1,12 +1,102 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
 
 @theme {
   --color-primary-500: #0891b2;
   --color-primary-600: #0e7490;
 }
 
-body {
-  background-color: #020617;
-  color: #e2e8f0;
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--primary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
 }
 
+:root {
+  color-scheme: light;
+  --background: #f5f7fa;
+  --foreground: #172332;
+  --card: #ffffff;
+  --primary: #0e7490;
+  --primary-hover: #0b6078;
+  --primary-foreground: #ffffff;
+  --muted: #edf1f5;
+  --muted-foreground: #526176;
+  --accent: #e2f2f5;
+  --destructive: #b42335;
+  --border: #dce3eb;
+  --input: #8191a5;
+  --success: #14734b;
+  --warning: #945309;
+  --info: #126995;
+  --radius: 0.75rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #090f1a;
+  --foreground: #e9eef5;
+  --card: #101a2a;
+  --primary: #64d7e5;
+  --primary-hover: #84e2ec;
+  --primary-foreground: #08232b;
+  --muted: #182438;
+  --muted-foreground: #a0aec1;
+  --accent: #15323e;
+  --destructive: #ff9aa6;
+  --border: #27364a;
+  --input: #657b96;
+  --success: #75ddb0;
+  --warning: #f3c475;
+  --info: #80c9fb;
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { @apply font-sans; scrollbar-gutter: stable; }
+  body { @apply min-w-80 bg-background text-foreground antialiased; }
+  button, a, input, select { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), [role='checkbox']:not([data-disabled]) { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+  ::selection { background: var(--primary); color: var(--primary-foreground); }
+}
+
+/* Honor the same preference for CSS transitions and registry components as Motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

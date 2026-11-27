@@ -116,12 +116,13 @@ test('selected channels define the missing-product list and only those missing c
   f.jobs.startScan(); await f.jobs.waitForIdle();
   const matches = f.store.getProducts(1, 50, 'incomplete');
   assert.equal(matches.pagination.total, 3);
-  assert.deepEqual(matches.products.map(p => [p.id, p.missing_channels.map(c => c.id)]), [
+  // Publication IDs are a set; their display order follows channel names.
+  assert.deepEqual(matches.products.map(p => [p.id, p.missing_channels.map(c => c.id).sort()]), [
     [product('2').id, [b.id]], [product('3').id, [a.id]], [product('4').id, [a.id, b.id]],
   ]);
   assert.equal(f.calls.length, 0, 'Scanning must never activate a channel.');
   f.jobs.startFix(); await f.jobs.waitForIdle();
-  assert.deepEqual(f.calls, [
+  assert.deepEqual(f.calls.map(call => ({ ...call, ids: [...call.ids].sort() })), [
     { id: product('2').id, ids: [b.id] },
     { id: product('3').id, ids: [a.id] },
     { id: product('4').id, ids: [a.id, b.id] },

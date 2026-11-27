@@ -70,6 +70,19 @@ npm test
 npm run build
 ```
 
+La interfaz integra Tailwind CSS, shadcn/ui, Magic UI, Lucide y Motion, con temas claro/oscuro y movimiento reducido. El diagnóstico, las versiones, los archivos modificados y ejemplos de componentes están en [la documentación del frontend](docs/FRONTEND.md).
+
+Para revisar tipos y repetir el recorrido de navegador con datos simulados:
+
+```sh
+npm run typecheck
+npm run lint
+npx playwright install chromium --only-shell
+npm run test:browser
+```
+
+Ejecuta `npm run build` antes de la prueba de navegador. Esta usa una base en memoria y no publica en una tienda real. Verifica conexión, canales, escaneo, confirmaciones por teclado, errores y reintentos, filtros, paginación, diseño adaptable, temas, accesibilidad automatizada y cierre de sesión. Genera capturas y un reporte en `test-results/frontend/`. El script `lint` existente comprueba tipos con TypeScript; no hay una configuración de ESLint.
+
 Las pruebas usan SQLite real y respuestas simuladas de Shopify. Cubren expiración y cierre de sesión, cancelación de operaciones, ausencia de tokens en base y respuestas, migración de credenciales antiguas, exclusión mutua, reanudación, contadores, reintentos, paginación, errores GraphQL/HTTP y verificación de publicaciones. No publican en una tienda real.
 
 Documentación de referencia: [versionado de Shopify](https://shopify.dev/docs/api/usage/versioning), [publicaciones de productos](https://shopify.dev/docs/api/admin-graphql/latest/objects/ResourcePublicationV2) y [publishablePublish](https://shopify.dev/docs/api/admin-graphql/latest/mutations/publishablePublish).
